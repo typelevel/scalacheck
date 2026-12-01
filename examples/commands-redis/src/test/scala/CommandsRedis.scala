@@ -32,7 +32,8 @@ object RedisSpec extends Commands {
   def destroySut(sut: Sut): Unit = {
     // Reconnect if we should happen to be disconnected
     // Probably want to have the state available here
-    sut.reconnect
+    sut.disconnect
+    sut.connect
     sut.flushdb
     sut.quit
   }
