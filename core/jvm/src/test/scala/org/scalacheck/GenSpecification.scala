@@ -567,6 +567,38 @@ object GenSpecification extends Properties("Gen") with GenSpecificationVersionSp
   property("suchThat 2 #98") = forAll(suchThatGen) { (str: String) =>
     !str.contains(',')
   }
+  //
+  // `collect`
+  //
+  property("collect is equivalent to filter-map") =
+    forAll { (s: String, pf: PartialFunction[String, Int]) =>
+      val sgen = const(s)
+      val obtained = sgen.collect(pf).sample
+      val expected = sgen.filter(pf.isDefinedAt).map(pf).sample
+
+      obtained == expected
+    }
+  property("collect is equivalent to Option.collect") =
+    forAll { (s: String, pf: PartialFunction[String, Int]) =>
+      val expected = Option(s).collect(pf)
+      val obtained = const(s).collect(pf).sample
+
+      obtained == expected
+    }
+  property("collect never emits when PartialFunction is empty") =
+    forAll { (s: String) =>
+      const(s)
+        .collect(PartialFunction.empty)
+        .sample.isEmpty
+    }
+  property("collect always emits when PartialFunction is always defined") =
+    forAll { (s: String, f: String => Int) =>
+      // Scala 2.13+ has a `PartialFunction.fromFunction` method, but we need to support 2.12 as well.
+      val pf: PartialFunction[String, Int] = { case a => f(a) }
+      val expected = Some(f(s))
+      val obtained = const(s).collect(pf).sample
+      obtained == expected
+    }
   ////
 
   case class Full22(
