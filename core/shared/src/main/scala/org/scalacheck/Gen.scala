@@ -299,6 +299,14 @@ sealed abstract class Gen[+T] extends Serializable { self =>
   def unNone[U](implicit ev: T <:< Option[U]): Gen[U] =
     collect { case value if ev(value).isDefined => ev(value).get }
 
+  /** Creates a generator that extracts values from `Some` results and terminates property evaluation when it produces
+   *  `None`.
+   */
+  def unNoneTerminate[U](implicit ev: T <:< Option[U]): Gen[U] =
+    map(ev(_).getOrElse {
+      throw new RuntimeException("unNoneTerminate: None")
+    })
+
   case class RetryUntilException(n: Int) extends RuntimeException(s"retryUntil failed after $n attempts")
 
   /** Create a generator that calls this generator repeatedly until the given condition is fulfilled. The generated

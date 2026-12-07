@@ -609,6 +609,24 @@ object GenSpecification extends Properties("Gen") with GenSpecificationVersionSp
   property("unNone fails on None") =
     const(None: Option[Int]).unNone.sample.isEmpty
 
+  property("unNoneTerminate") =
+    forAll { (n: Int) =>
+      const(Some(n)).unNoneTerminate.sample.contains(n)
+    }
+  property("unNoneTerminate terminates property evaluation on None") = {
+    var evaluated = false
+    val p: Prop = Prop.forAll(const(None: Option[Int]).unNoneTerminate) { (_: Int) =>
+      evaluated = true
+      true
+    }
+
+    p(Gen.Parameters.default).status match {
+      case Prop.Exception(ex: RuntimeException) =>
+        !evaluated && ex.getMessage == "unNoneTerminate: None"
+      case _ => false
+    }
+  }
+
   ////
 
   case class Full22(
