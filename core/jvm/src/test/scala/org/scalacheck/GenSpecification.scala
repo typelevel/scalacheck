@@ -599,6 +599,16 @@ object GenSpecification extends Properties("Gen") with GenSpecificationVersionSp
       val obtained = const(s).collect(pf).sample
       obtained == expected
     }
+  //
+  // `unNone`
+  //
+  property("unNone") =
+    forAll { (n: Int) =>
+      const(Some(n)).unNone.sample.contains(n)
+    }
+  property("unNone fails on None") =
+    const(None: Option[Int]).unNone.sample.isEmpty
+
   ////
 
   case class Full22(
