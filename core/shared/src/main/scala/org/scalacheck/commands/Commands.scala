@@ -11,6 +11,7 @@ package org.scalacheck.commands
 
 import org.scalacheck.*
 
+import scala.annotation.tailrec
 import scala.util.Failure
 import scala.util.Success
 import scala.util.Try
@@ -391,6 +392,7 @@ trait Commands {
       }
     }
 
+    @tailrec
     def cmdsPrecond(s: State, cmds: Commands): (State, Boolean) = cmds match {
       case Nil => (s, true)
       case c :: cs if c.preCondition(s) => cmdsPrecond(c.nextState(s), cs)

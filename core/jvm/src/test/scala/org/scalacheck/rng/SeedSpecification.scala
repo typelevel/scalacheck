@@ -15,6 +15,8 @@ import scala.util.Try
 import Prop.forAll
 import Arbitrary.arbitrary
 
+import scala.annotation.tailrec
+
 object SeedSpecification extends Properties("Seed") {
 
   implicit val arbSeed: Arbitrary[Seed] =
@@ -42,6 +44,7 @@ object SeedSpecification extends Properties("Seed") {
     forAll { (seed: Seed, b: Base) =>
       val base = b.value
 
+      @tailrec
       def countZeros(s0: Seed, i: Int, seen0: Int): Int =
         if (i <= 0) seen0
         else {

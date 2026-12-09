@@ -297,6 +297,8 @@ sealed abstract class Gen[+T] extends Serializable { self =>
    */
   def retryUntil(p: T => Boolean, maxTries: Int): Gen[T] = {
     require(maxTries > 0)
+
+    @tailrec
     def loop(params: Gen.Parameters, seed: Seed, tries: Int): R[T] =
       if (tries > maxTries) throw RetryUntilException(tries)
       else {
@@ -574,6 +576,7 @@ object Gen extends GenArities with GenVersionSpecific {
       }
     }
 
+    @tailrec
     private def chDbl(l: Double, h: Double)(p: P, seed: Seed): R[Double] = {
       val d = h - l
       if (d < 0) {
@@ -601,6 +604,7 @@ object Gen extends GenArities with GenVersionSpecific {
      *  (which occurs when span is a power of 2 + 1) and in the best case we never restart (which occurs when span is a
      *  power of 2).
      */
+    @tailrec
     private def chBigInteger(lower: BigInteger, span: BigInteger, seed0: Seed): R[BigInteger] = {
       val bitLen = span.bitLength
       val byteLen = (bitLen + 7) / 8
@@ -1292,6 +1296,7 @@ object Gen extends GenArities with GenVersionSpecific {
    *  The range of values is theoretically (-∞, ∞) but 99.7% of all values will be contained within (mean ± 3 * stdDev).
    */
   def gaussian(mean: Double, stdDev: Double): Gen[Double] = {
+    @tailrec
     def loop(s0: Seed): R[Double] = {
       val (x0, s1) = s0.double
       val (y0, s2) = s1.double
@@ -1352,6 +1357,7 @@ object Gen extends GenArities with GenVersionSpecific {
   def poisson(rate: Double): Gen[Int] = {
     require(0 < rate && rate <= 745.0, s"rate must be between 0 and 745 (got $rate)")
     val L = Math.exp(-rate)
+    @tailrec
     def loop(s0: Seed, k: Int, p: Double): R[Int] =
       if (p <= L) {
         r(Some(k - 1), s0)
@@ -1371,6 +1377,7 @@ object Gen extends GenArities with GenVersionSpecific {
    *  The range of values is [0, trials].
    */
   def binomial(test: Gen[Boolean], trials: Int): Gen[Int] = {
+    @tailrec
     def loop(ps: Gen.Parameters, s: Seed, i: Int, n: Int): R[Int] =
       if (i >= trials) {
         r(Some(n), s)
