@@ -854,7 +854,7 @@ object Gen extends GenArities with GenVersionSpecific {
       re.retrieve match {
         case None => r(None, re.seed).withLabels(nextLabs)
         case Some(Right(b)) => r(Some(b), re.seed).withLabels(nextLabs)
-        case Some(Left(a)) => tailRecMR(a, re.seed, nextLabs)(fn)
+        case Some(Left(aa)) => tailRecMR(aa, re.seed, nextLabs)(fn)
       }
     }
 

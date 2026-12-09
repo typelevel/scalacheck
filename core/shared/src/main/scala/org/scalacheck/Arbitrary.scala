@@ -289,7 +289,7 @@ private[scalacheck] sealed trait ArbitraryLowPriority {
 
   /** Arbitrary java.lang.Number */
   implicit lazy val arbNumber: Arbitrary[Number] = {
-    val gen = Gen.oneOf(
+    val gen = Gen.oneOf[AnyVal](
       arbitrary[Byte],
       arbitrary[Short],
       arbitrary[Int],

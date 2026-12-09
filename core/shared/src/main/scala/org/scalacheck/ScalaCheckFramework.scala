@@ -57,8 +57,8 @@ private abstract class ScalaCheckRunner extends Runner {
       val obj = if (fp.isModule()) Platform.loadModule(taskDef().fullyQualifiedName(), loader)
       else Platform.newInstance(taskDef().fullyQualifiedName(), loader, Seq())(Seq())
       obj match {
-        case props: Properties => Right(props)
-        case prop: Prop => Left(prop)
+        case ps: Properties => Right(ps)
+        case p: Prop => Left(p)
       }
     }
 
