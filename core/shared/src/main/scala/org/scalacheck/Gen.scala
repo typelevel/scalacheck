@@ -22,6 +22,7 @@ import org.typelevel.scalaccompat.annotation.unused
 import rng.Seed
 import util.Buildable
 import util.SerializableCanBuildFroms.*
+import ScalaVersionSpecific.*
 
 /** A generator produces values for [[Prop]]s
  *
@@ -818,7 +819,7 @@ object Gen extends GenArities with GenVersionSpecific {
 
   /** Sequences generators. If any of the given generators fails, the resulting generator will also fail.
    */
-  def sequence[C, T](gs: Traversable[Gen[T]])(implicit b: Buildable[T, C]): Gen[C] = {
+  def sequence[C, T](gs: IterableCompat[Gen[T]])(implicit b: Buildable[T, C]): Gen[C] = {
     val g = gen { (p, seed) =>
       gs.foldLeft(r(Some(Vector.empty[T]), seed)) {
         case (rs, g) =>
@@ -960,7 +961,7 @@ object Gen extends GenArities with GenVersionSpecific {
    */
   def buildableOfN[C, T](n: Int, g: Gen[T])(implicit
       evb: Buildable[T, C],
-      @unused evt: C => Traversable[T]
+      @unused evt: C => IterableCompat[T]
   ): Gen[C] = {
     require(n >= 0, s"invalid size given: $n")
     new Gen[C] {
@@ -993,7 +994,7 @@ object Gen extends GenArities with GenVersionSpecific {
    */
   def buildableOf[C, T](g: Gen[T])(implicit
       evb: Buildable[T, C],
-      evt: C => Traversable[T]
+      evt: C => IterableCompat[T]
   ): Gen[C] =
     sized(s => choose(0, Integer.max(s, 0)))
       .flatMap(n => buildableOfN(n, g)(using evb, evt))
@@ -1004,7 +1005,7 @@ object Gen extends GenArities with GenVersionSpecific {
    */
   def nonEmptyBuildableOf[C, T](g: Gen[T])(implicit
       evb: Buildable[T, C],
-      evt: C => Traversable[T]
+      evt: C => IterableCompat[T]
   ): Gen[C] =
     sized(s => choose(1, Integer.max(s, 1)))
       .flatMap(n => buildableOfN(n, g)(using evb, evt))
@@ -1012,19 +1013,19 @@ object Gen extends GenArities with GenVersionSpecific {
   /** A convenience method for calling `buildableOfN[C[T],T](n,g)`. */
   def containerOfN[C[_], T](n: Int, g: Gen[T])(implicit
       evb: Buildable[T, C[T]],
-      evt: C[T] => Traversable[T]
+      evt: C[T] => IterableCompat[T]
   ): Gen[C[T]] = buildableOfN[C[T], T](n, g)(using evb, evt)
 
   /** A convenience method for calling `buildableOf[C[T],T](g)`. */
   def containerOf[C[_], T](g: Gen[T])(implicit
       evb: Buildable[T, C[T]],
-      evt: C[T] => Traversable[T]
+      evt: C[T] => IterableCompat[T]
   ): Gen[C[T]] = buildableOf[C[T], T](g)(using evb, evt)
 
   /** A convenience method for calling `nonEmptyBuildableOf[C[T],T](g)`. */
   def nonEmptyContainerOf[C[_], T](g: Gen[T])(implicit
       evb: Buildable[T, C[T]],
-      evt: C[T] => Traversable[T]
+      evt: C[T] => IterableCompat[T]
   ): Gen[C[T]] = nonEmptyBuildableOf[C[T], T](g)(using evb, evt)
 
   /** Generates a list of random length. The maximum length depends on the size parameter. This method is equal to

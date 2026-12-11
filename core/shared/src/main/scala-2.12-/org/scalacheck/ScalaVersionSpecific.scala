@@ -14,6 +14,10 @@ import scala.collection.immutable.Stream
 import scala.collection.TraversableOnce
 
 private[scalacheck] object ScalaVersionSpecific {
+
+  /** Maps to `Iterable` on Scala 2.13+ and `Traversable` on Scala 2.12 */
+  type IterableCompat[+A] = scala.collection.Traversable[A]
+
   def toLazyList[T](i: TraversableOnce[T]) = i.toStream
 
   type LazyList[+A] = Stream[A]

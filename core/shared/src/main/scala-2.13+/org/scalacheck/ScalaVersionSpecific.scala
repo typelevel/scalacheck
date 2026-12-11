@@ -12,6 +12,10 @@ package org.scalacheck
 import rng.Seed
 
 private[scalacheck] object ScalaVersionSpecific {
+
+  /** Maps to `Iterable` on Scala 2.13+ and `Traversable` on Scala 2.12 */
+  type IterableCompat[+A] = scala.collection.Iterable[A]
+
   def toLazyList[T](i: IterableOnce[T]) = LazyList.from(i)
 }
 

@@ -18,6 +18,7 @@ import scala.util.Try
 import concurrent.Future
 import util.Buildable
 import util.SerializableCanBuildFroms.*
+import ScalaVersionSpecific.*
 
 /** Define an arbitrary generator for properties
  *
@@ -390,7 +391,7 @@ private[scalacheck] sealed trait ArbitraryLowPriority {
   implicit def arbContainer[C[_], T](implicit
       a: Arbitrary[T],
       b: Buildable[T, C[T]],
-      t: C[T] => Traversable[T]
+      t: C[T] => IterableCompat[T]
   ): Arbitrary[C[T]] = Arbitrary(buildableOf[C[T], T](arbitrary[T]))
 
   /** Arbitrary instance of any [[org.scalacheck.util.Buildable]] container (such as maps). The maximum size of the
@@ -399,7 +400,7 @@ private[scalacheck] sealed trait ArbitraryLowPriority {
   implicit def arbContainer2[C[_, _], T, U](implicit
       a: Arbitrary[(T, U)],
       b: Buildable[(T, U), C[T, U]],
-      t: C[T, U] => Traversable[(T, U)]
+      t: C[T, U] => IterableCompat[(T, U)]
   ): Arbitrary[C[T, U]] = Arbitrary(buildableOf[C[T, U], (T, U)](arbitrary[(T, U)]))
 
   implicit def arbEnum[A <: java.lang.Enum[A]](implicit A: reflect.ClassTag[A]): Arbitrary[A] = {

@@ -10,20 +10,21 @@
 package org.scalacheck
 package util
 
-import scala.collection.*
-
 import Buildable.*
 import ScalaVersionSpecific.*
+
+import scala.collection.immutable
+import scala.collection.mutable
 
 object BuildableSpecification {
   def container[C[_]](implicit
       evb: Buildable[String, C[String]],
-      evt: C[String] => Traversable[String]
+      evt: C[String] => IterableCompat[String]
   ) = Gen.containerOf[C, String](Gen.alphaStr)
 
   def buildable[C[_, _]](implicit
       evb: Buildable[(String, Long), C[String, Long]],
-      evt: C[String, Long] => Traversable[(String, Long)]
+      evt: C[String, Long] => IterableCompat[(String, Long)]
   ) = Gen.buildableOf[C[String, Long], (String, Long)](Gen.zip(Gen.alphaStr, Gen.long))
 
   implicit val listGen: Gen[List[String]] = container[List]

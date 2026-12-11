@@ -11,6 +11,7 @@ package org.scalacheck.util
 
 import org.scalacheck.Prop.Arg
 import org.scalacheck.Test
+import org.scalacheck.ScalaVersionSpecific.*
 
 import scala.annotation.tailrec
 import scala.math.round
