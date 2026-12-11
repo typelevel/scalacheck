@@ -567,6 +567,66 @@ object GenSpecification extends Properties("Gen") with GenSpecificationVersionSp
   property("suchThat 2 #98") = forAll(suchThatGen) { (str: String) =>
     !str.contains(',')
   }
+  //
+  // `collect`
+  //
+  property("collect is equivalent to filter-map") =
+    forAll { (s: String, pf: PartialFunction[String, Int]) =>
+      val sgen = const(s)
+      val obtained = sgen.collect(pf).sample
+      val expected = sgen.filter(pf.isDefinedAt).map(pf).sample
+
+      obtained == expected
+    }
+  property("collect is equivalent to Option.collect") =
+    forAll { (s: String, pf: PartialFunction[String, Int]) =>
+      val expected = Option(s).collect(pf)
+      val obtained = const(s).collect(pf).sample
+
+      obtained == expected
+    }
+  property("collect never emits when PartialFunction is empty") =
+    forAll { (s: String) =>
+      const(s)
+        .collect(PartialFunction.empty)
+        .sample.isEmpty
+    }
+  property("collect always emits when PartialFunction is always defined") =
+    forAll { (s: String, f: String => Int) =>
+      // Scala 2.13+ has a `PartialFunction.fromFunction` method, but we need to support 2.12 as well.
+      val pf: PartialFunction[String, Int] = { case a => f(a) }
+      val expected = Some(f(s))
+      val obtained = const(s).collect(pf).sample
+      obtained == expected
+    }
+  //
+  // `unNone`
+  //
+  property("unNone") =
+    forAll { (n: Int) =>
+      const(Some(n)).unNone.sample.contains(n)
+    }
+  property("unNone fails on None") =
+    const(None: Option[Int]).unNone.sample.isEmpty
+
+  property("unNoneTerminate") =
+    forAll { (n: Int) =>
+      const(Some(n)).unNoneTerminate.sample.contains(n)
+    }
+  property("unNoneTerminate terminates property evaluation on None") = {
+    var evaluated = false
+    val p: Prop = Prop.forAll(const(None: Option[Int]).unNoneTerminate) { (_: Int) =>
+      evaluated = true
+      true
+    }
+
+    p(Gen.Parameters.default).status match {
+      case Prop.Exception(ex: RuntimeException) =>
+        !evaluated && ex.getMessage == "unNoneTerminate: None"
+      case _ => false
+    }
+  }
+
   ////
 
   case class Full22(
