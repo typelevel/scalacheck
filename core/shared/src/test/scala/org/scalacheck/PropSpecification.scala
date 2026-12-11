@@ -35,6 +35,8 @@ import Prop.{
 }
 import Gen.{const, fail, oneOf, listOf, Parameters}
 
+import scala.annotation.tailrec
+
 object PropSpecification extends Properties("Prop") {
 
   def propException(): Prop = {
@@ -64,6 +66,7 @@ object PropSpecification extends Properties("Prop") {
       case n if (n & 1) == 0 => throw new java.lang.Exception("exception")
       case _ => loopForever
     }
+    @tailrec
     def loopForever: Nothing = { println("looping"); loopForever }
 
     (n > 0) ==> positiveDomain(n)

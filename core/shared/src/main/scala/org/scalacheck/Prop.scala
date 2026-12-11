@@ -887,6 +887,7 @@ object Prop {
         }
       }
 
+      @tailrec
       def shrinker(x: T, r: Result, shrinks: Int, orig: T): Result = {
         val xs = shrink(x)
         val res = r.addArg(Arg(labels, x, shrinks, orig, pp(x), pp(orig)))

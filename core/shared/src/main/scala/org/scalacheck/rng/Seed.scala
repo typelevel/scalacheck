@@ -34,6 +34,8 @@ sealed abstract class Seed extends Serializable {
   def toBase64: String = {
     def enc(x: Long): Char = Seed.Alphabet((x & 0x3f).toInt)
     val chars = new Array[Char](44)
+
+    @tailrec
     def encode(x: Long, shift: Int, i: Int, rest: List[Long]): String =
       if (shift < 58) {
         chars(i) = enc(x >>> shift)
