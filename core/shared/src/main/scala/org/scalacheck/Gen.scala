@@ -18,11 +18,10 @@ import scala.collection.immutable.TreeMap
 import scala.collection.mutable.ArrayBuffer
 import scala.concurrent.duration.Duration
 import scala.concurrent.duration.FiniteDuration
-
+import org.typelevel.scalaccompat.annotation.unused
 import rng.Seed
 import util.Buildable
 import util.SerializableCanBuildFroms.*
-import ScalaVersionSpecific.*
 
 /** A generator produces values for [[Prop]]s
  *
@@ -210,9 +209,6 @@ sealed abstract class Gen[+T] extends Serializable { self =>
   //// Private interface ////
 
   import Gen.{R, gen}
-
-  // This is no longer used but preserved here for binary compatibility.
-  private[scalacheck] def sieveCopy(x: Any): Boolean = true
 
   // If you implement new Gen[_] directly (instead of using
   // combinators), make sure to use p.initialSeed or p.useInitialSeed
@@ -531,7 +527,7 @@ object Gen extends GenArities with GenVersionSpecific {
       cpy(useLegacyShrinking0 = b)
 
     // no longer used, but preserved for binary compatibility
-    @deprecated("cp is deprecated. use cpy.", "1.14.1")
+    @deprecated("cp is deprecated. use cpy.", "1.14.1") @unused
     private case class cp(size: Int = size, initialSeed: Option[Seed] = None) extends Parameters
   }
 
@@ -943,7 +939,7 @@ object Gen extends GenArities with GenVersionSpecific {
         builder += ((total, value))
       }
       val tree = builder.result()
-      choose(1L, total).flatMap(r => tree.rangeFrom(r).head._2)
+      choose(1L, total).flatMap(r => tree.from(r).head._2)
     }
   }
 
@@ -964,7 +960,7 @@ object Gen extends GenArities with GenVersionSpecific {
    */
   def buildableOfN[C, T](n: Int, g: Gen[T])(implicit
       evb: Buildable[T, C],
-      evt: C => Traversable[T]
+      @unused evt: C => Traversable[T]
   ): Gen[C] = {
     require(n >= 0, s"invalid size given: $n")
     new Gen[C] {

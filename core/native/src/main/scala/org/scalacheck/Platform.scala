@@ -9,24 +9,22 @@
 
 package org.scalacheck
 
-import scala.annotation.nowarn
 import scala.scalanative.reflect.Reflect
+import org.typelevel.scalaccompat.annotation.unused
 
 import Test.*
 
 private[scalacheck] object Platform {
 
-  @nowarn("msg=is never used")
   def runWorkers(
-      params: Parameters,
+      @unused params: Parameters,
       workerFun: Int => Result,
-      stop: () => Unit
+      @unused stop: () => Unit
   ): Result = {
     workerFun(0)
   }
 
-  @nowarn("msg=is never used")
-  def loadModule(name: String, loader: ClassLoader): AnyRef = {
+  def loadModule(name: String, @unused loader: ClassLoader): AnyRef = {
     Reflect
       .lookupLoadableModuleClass(name + "$")
       .getOrElse(throw new ClassNotFoundException(name + "$"))
@@ -34,8 +32,7 @@ private[scalacheck] object Platform {
       .asInstanceOf[AnyRef]
   }
 
-  @nowarn("msg=is never used")
-  def newInstance(name: String, loader: ClassLoader, paramTypes: Seq[Class[?]])(args: Seq[AnyRef]): AnyRef = {
+  def newInstance(name: String, @unused loader: ClassLoader, paramTypes: Seq[Class[?]])(args: Seq[AnyRef]): AnyRef = {
     Reflect
       .lookupInstantiatableClass(name)
       .getOrElse(throw new ClassNotFoundException(name))

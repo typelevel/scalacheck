@@ -9,7 +9,7 @@
 
 package org.scalacheck
 
-import scala.annotation.nowarn
+import org.typelevel.scalaccompat.annotation.unused
 
 import Test.*
 
@@ -65,8 +65,7 @@ private[scalacheck] object Platform {
     }
   }
 
-  @nowarn("msg=is never used")
-  def newInstance(name: String, loader: ClassLoader, paramTypes: Seq[Class[?]])(args: Seq[AnyRef]): AnyRef =
+  def newInstance(name: String, loader: ClassLoader, @unused paramTypes: Seq[Class[?]])(args: Seq[AnyRef]): AnyRef =
     if (args.nonEmpty) ???
     else Class.forName(name, true, loader).getDeclaredConstructor().newInstance().asInstanceOf[AnyRef]
 

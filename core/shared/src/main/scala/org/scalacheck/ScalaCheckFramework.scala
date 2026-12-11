@@ -11,6 +11,7 @@ package org.scalacheck
 
 import org.scalacheck.Test.Parameters
 import org.scalacheck.Test.matchPropFilter
+import org.typelevel.scalaccompat.annotation.unused
 import sbt.testing.*
 
 import java.util.concurrent.atomic.AtomicInteger
@@ -228,6 +229,7 @@ final class ScalaCheckFramework extends Framework {
       val (prms, unknownArgs) = Test.CmdLineParser.parseParams(args)
       val applyCmdParams = prms.andThen(sbtSetup(loader))
 
+      @unused
       def receiveMessage(msg: String): Option[String] = msg(0) match {
         case 'd' =>
           val Array(t, s, f, e) = msg.tail.split(',')
@@ -267,6 +269,7 @@ final class ScalaCheckFramework extends Framework {
 
     val applyCmdParams = prms.andThen(sbtSetup(loader))
 
+    @unused
     def receiveMessage(msg: String): Option[String] = None
 
     override def done() = {
