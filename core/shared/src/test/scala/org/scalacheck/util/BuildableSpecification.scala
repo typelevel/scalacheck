@@ -27,6 +27,9 @@ object BuildableSpecification {
       evt: C[String, Long] => IterableCompat[(String, Long)]
   ) = Gen.buildableOf[C[String, Long], (String, Long)](Gen.zip(Gen.alphaStr, Gen.long))
 
+  // TODO: since it is just a test, there's no need to make these vals implicit - no one outside of this file uses them.
+  //       Besides, `Gen` instances are not supposed to be implicit, so this is a bit misleading.
+  //       Consider removing the implicit modifier in a future release.
   implicit val listGen: Gen[List[String]] = container[List]
 
   implicit val streamGen: Gen[Stream[String]] = container[Stream]
@@ -61,10 +64,15 @@ object BuildableSpecification {
 
   // java containers
   {
-    import scala.collection.convert.ImplicitConversionsToScala.*
+    import CollectionConvertersCompat.*
+    import java.util as ju
 
-    implicit val arrayListGen: Gen[java.util.ArrayList[String]] = container[java.util.ArrayList]
+    // Implicit collection conversions are deprecated since Scala v2.12.0.
+    // However, we still need these two here to check that `container` and `buildable` work with Java collections.
+    implicit def asMutableBuffer[A](l: ju.List[A]): mutable.Buffer[A] = l.asScala
+    implicit def asMutableMap[K, V](m: ju.Map[K, V]): mutable.Map[K, V] = m.asScala
 
-    implicit val hashMapGen: Gen[java.util.HashMap[String, Long]] = buildable[java.util.HashMap]
+    locally { container[ju.ArrayList]: Gen[ju.ArrayList[String]] }
+    locally { buildable[ju.HashMap]: Gen[ju.HashMap[String, Long]] }
   }
 }

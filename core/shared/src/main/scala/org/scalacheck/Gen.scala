@@ -940,7 +940,7 @@ object Gen extends GenArities with GenVersionSpecific {
         builder += ((total, value))
       }
       val tree = builder.result()
-      choose(1L, total).flatMap(r => tree.from(r).head._2)
+      choose(1L, total).flatMap(r => tree.rangeFrom(r).head._2)
     }
   }
 

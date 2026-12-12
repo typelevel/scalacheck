@@ -10,7 +10,7 @@
 package org.scalacheck
 
 import scala.collection.generic.Sorted
-import scala.collection.immutable.Stream
+import scala.collection.JavaConverters
 import scala.collection.TraversableOnce
 
 private[scalacheck] object ScalaVersionSpecific {
@@ -32,6 +32,8 @@ private[scalacheck] object ScalaVersionSpecific {
     def rangeTo(to: K): T = s.to(to)
     def rangeUntil(until: K): T = s.until(until)
   }
+
+  val CollectionConvertersCompat: JavaConverters.type = JavaConverters
 }
 
 private[scalacheck] trait GenVersionSpecific
