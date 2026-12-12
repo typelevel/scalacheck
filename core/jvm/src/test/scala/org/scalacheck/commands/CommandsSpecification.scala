@@ -10,6 +10,7 @@
 package org.scalacheck.commands
 
 import org.scalacheck.*
+import org.scalacheck.ScalaVersionSpecific.*
 
 object CommandsSpecification extends Properties("Commands") {
 
@@ -38,7 +39,7 @@ object CommandsSpecification extends Properties("Commands") {
 
     override def shrinkState: Shrink[Int] = implicitly
 
-    def canCreateNewSut(newState: State, initSuts: Traversable[State], runningSuts: Traversable[Sut]) = true
+    def canCreateNewSut(newState: State, initSuts: IterableCompat[State], runningSuts: IterableCompat[Sut]) = true
 
     def newSut(state: State): Sut = Counter(state)
 

@@ -16,6 +16,7 @@ import org.scalacheck.Prop.forAll
 import org.scalacheck.Properties
 import org.scalacheck.Shrink
 import org.scalacheck.rng.Seed
+import org.scalacheck.ScalaVersionSpecific.*
 
 import scala.reflect.ClassTag
 import scala.util.Success
@@ -141,8 +142,8 @@ object CommandsShrinkSpecification extends Properties("Commands Shrinking") {
 
     def canCreateNewSut(
         newState: State,
-        initSuts: Traversable[State],
-        runningSuts: Traversable[Sut]
+        initSuts: IterableCompat[State],
+        runningSuts: IterableCompat[Sut]
     ): Boolean =
       true
 
