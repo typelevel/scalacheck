@@ -9,11 +9,12 @@
 
 package org.scalacheck
 
-import scala.concurrent.duration.Duration
-import scala.concurrent.duration.FiniteDuration
-
 import util.Buildable
 import util.SerializableCanBuildFroms.*
+import ScalaVersionSpecific.*
+
+import scala.concurrent.duration.Duration
+import scala.concurrent.duration.FiniteDuration
 
 sealed abstract class Shrink[T] extends Serializable {
   def shrink(x: T): Stream[T]
@@ -32,7 +33,6 @@ trait ShrinkLowPriority {
 object Shrink extends ShrinkLowPriority with ShrinkVersionSpecific with time.JavaTimeShrink {
 
   import Stream.{cons, empty}
-  import scala.collection.*
 
   /** Interleaves two streams */
   private def interleave[T](xs: Stream[T], ys: Stream[T]): Stream[T] =
@@ -55,7 +55,7 @@ object Shrink extends ShrinkLowPriority with ShrinkVersionSpecific with time.Jav
 
   /** Shrink instance of container */
   implicit def shrinkContainer[C[_], T](implicit
-      v: C[T] => Traversable[T],
+      v: C[T] => IterableCompat[T],
       s: Shrink[T],
       b: Buildable[T, C[T]]
   ): Shrink[C[T]] = Shrink { (xs: C[T]) =>
@@ -66,7 +66,7 @@ object Shrink extends ShrinkLowPriority with ShrinkVersionSpecific with time.Jav
 
   /** Shrink instance of container2 */
   implicit def shrinkContainer2[C[_, _], T, U](implicit
-      v: C[T, U] => Traversable[(T, U)],
+      v: C[T, U] => IterableCompat[(T, U)],
       s: Shrink[(T, U)],
       b: Buildable[(T, U), C[T, U]]
   ): Shrink[C[T, U]] = Shrink { (xs: C[T, U]) =>

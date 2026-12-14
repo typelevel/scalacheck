@@ -280,7 +280,7 @@ object GenSpecification extends Properties("Gen") with GenSpecificationVersionSp
    *  }}}
    */
   property("distributed pick") = {
-    val lst = (1 to 4).toIterable
+    val lst = (1 to 4)
     val n = 3
     forAll(pick(n, lst)) { (xs: collection.Seq[Int]) =>
       xs.map { (x: Int) =>

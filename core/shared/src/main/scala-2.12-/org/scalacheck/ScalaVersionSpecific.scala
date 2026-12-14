@@ -10,10 +10,14 @@
 package org.scalacheck
 
 import scala.collection.generic.Sorted
-import scala.collection.immutable.Stream
+import scala.collection.JavaConverters
 import scala.collection.TraversableOnce
 
 private[scalacheck] object ScalaVersionSpecific {
+
+  /** Maps to `Iterable` on Scala 2.13+ and `Traversable` on Scala 2.12 */
+  type IterableCompat[+A] = scala.collection.Traversable[A]
+
   def toLazyList[T](i: TraversableOnce[T]) = i.toStream
 
   type LazyList[+A] = Stream[A]
@@ -28,6 +32,8 @@ private[scalacheck] object ScalaVersionSpecific {
     def rangeTo(to: K): T = s.to(to)
     def rangeUntil(until: K): T = s.until(until)
   }
+
+  val CollectionConvertersCompat: JavaConverters.type = JavaConverters
 }
 
 private[scalacheck] trait GenVersionSpecific

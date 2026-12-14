@@ -7,13 +7,13 @@
  * There is NO WARRANTY. See the file LICENSE for the full text.
  */
 
-package org.scalacheck
+package org.scalacheck.examples
 
 import org.scalacheck.Prop.AnyOperators
 import org.scalacheck.Prop.forAll
+import org.scalacheck.ScalaVersionSpecific.CollectionConvertersCompat.*
 
 import java.util.HashMap
-import scala.collection.JavaConverters.*
 import scala.collection.immutable.IntMap
 
 object IntMapSpec extends org.scalacheck.Properties("IntMap") {

@@ -9,12 +9,13 @@
 
 package org.scalacheck.util
 
+import org.scalacheck.ScalaVersionSpecific.*
+
 import scala.collection.mutable
-import scala.collection.{Map as _, *}
 
 trait Buildable[T, C] extends Serializable {
   def builder: mutable.Builder[T, C]
-  def fromIterable(it: Traversable[T]): C = {
+  def fromIterable(it: IterableCompat[T]): C = {
     val b = builder
     b ++= it
     b.result()

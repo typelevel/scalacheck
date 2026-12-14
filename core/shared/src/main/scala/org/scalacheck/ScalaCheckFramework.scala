@@ -11,6 +11,7 @@ package org.scalacheck
 
 import org.scalacheck.Test.Parameters
 import org.scalacheck.Test.matchPropFilter
+import org.typelevel.scalaccompat.annotation.unused
 import sbt.testing.*
 
 import java.util.concurrent.atomic.AtomicInteger
@@ -57,8 +58,8 @@ private abstract class ScalaCheckRunner extends Runner {
       val obj = if (fp.isModule()) Platform.loadModule(taskDef().fullyQualifiedName(), loader)
       else Platform.newInstance(taskDef().fullyQualifiedName(), loader, Seq())(Seq())
       obj match {
-        case props: Properties => Right(props)
-        case prop: Prop => Left(prop)
+        case ps: Properties => Right(ps)
+        case p: Prop => Left(p)
       }
     }
 
@@ -228,6 +229,7 @@ final class ScalaCheckFramework extends Framework {
       val (prms, unknownArgs) = Test.CmdLineParser.parseParams(args)
       val applyCmdParams = prms.andThen(sbtSetup(loader))
 
+      @unused
       def receiveMessage(msg: String): Option[String] = msg(0) match {
         case 'd' =>
           val Array(t, s, f, e) = msg.tail.split(',')
@@ -267,6 +269,7 @@ final class ScalaCheckFramework extends Framework {
 
     val applyCmdParams = prms.andThen(sbtSetup(loader))
 
+    @unused
     def receiveMessage(msg: String): Option[String] = None
 
     override def done() = {

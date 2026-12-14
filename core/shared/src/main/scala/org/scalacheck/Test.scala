@@ -12,6 +12,7 @@ package org.scalacheck
 import org.scalacheck.util.CmdLineParser
 import org.scalacheck.util.ConsoleReporter
 import org.scalacheck.util.FreqMap
+import org.typelevel.scalaccompat.annotation.unused
 
 import java.lang.Math
 import scala.util.Failure
@@ -190,7 +191,7 @@ object Test {
       }
 
     // no longer used, but preserved for binary compatibility
-    @deprecated("cp is deprecated. use cpy.", "1.14.1")
+    @deprecated("cp is deprecated. use cpy.", "1.14.1") @unused
     private case class cp(
         minSuccessfulTests: Int = minSuccessfulTests,
         minSize: Int = minSize,
@@ -274,10 +275,15 @@ object Test {
   trait TestCallback { self =>
 
     /** Called each time a property is evaluated */
-    def onPropEval(name: String, threadIdx: Int, succeeded: Int, discarded: Int): Unit = ()
+    def onPropEval(
+        @unused name: String,
+        @unused threadIdx: Int,
+        @unused succeeded: Int,
+        @unused discarded: Int
+    ): Unit = ()
 
     /** Called whenever a property has finished testing */
-    def onTestResult(name: String, result: Result): Unit = ()
+    def onTestResult(@unused name: String, @unused result: Result): Unit = ()
 
     def chain(testCallback: TestCallback): TestCallback = new TestCallback {
       override def onPropEval(name: String, threadIdx: Int, succeeded: Int, discarded: Int): Unit = {

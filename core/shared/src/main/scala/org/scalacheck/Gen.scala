@@ -18,7 +18,7 @@ import scala.collection.immutable.TreeMap
 import scala.collection.mutable.ArrayBuffer
 import scala.concurrent.duration.Duration
 import scala.concurrent.duration.FiniteDuration
-
+import org.typelevel.scalaccompat.annotation.unused
 import rng.Seed
 import util.Buildable
 import util.SerializableCanBuildFroms.*
@@ -210,9 +210,6 @@ sealed abstract class Gen[+T] extends Serializable { self =>
   //// Private interface ////
 
   import Gen.{R, gen}
-
-  // This is no longer used but preserved here for binary compatibility.
-  private[scalacheck] def sieveCopy(x: Any): Boolean = true
 
   // If you implement new Gen[_] directly (instead of using
   // combinators), make sure to use p.initialSeed or p.useInitialSeed
@@ -531,7 +528,7 @@ object Gen extends GenArities with GenVersionSpecific {
       cpy(useLegacyShrinking0 = b)
 
     // no longer used, but preserved for binary compatibility
-    @deprecated("cp is deprecated. use cpy.", "1.14.1")
+    @deprecated("cp is deprecated. use cpy.", "1.14.1") @unused
     private case class cp(size: Int = size, initialSeed: Option[Seed] = None) extends Parameters
   }
 
@@ -822,7 +819,7 @@ object Gen extends GenArities with GenVersionSpecific {
 
   /** Sequences generators. If any of the given generators fails, the resulting generator will also fail.
    */
-  def sequence[C, T](gs: Traversable[Gen[T]])(implicit b: Buildable[T, C]): Gen[C] = {
+  def sequence[C, T](gs: IterableCompat[Gen[T]])(implicit b: Buildable[T, C]): Gen[C] = {
     val g = gen { (p, seed) =>
       gs.foldLeft(r(Some(Vector.empty[T]), seed)) {
         case (rs, g) =>
@@ -854,7 +851,7 @@ object Gen extends GenArities with GenVersionSpecific {
       re.retrieve match {
         case None => r(None, re.seed).withLabels(nextLabs)
         case Some(Right(b)) => r(Some(b), re.seed).withLabels(nextLabs)
-        case Some(Left(a)) => tailRecMR(a, re.seed, nextLabs)(fn)
+        case Some(Left(aa)) => tailRecMR(aa, re.seed, nextLabs)(fn)
       }
     }
 
@@ -964,7 +961,7 @@ object Gen extends GenArities with GenVersionSpecific {
    */
   def buildableOfN[C, T](n: Int, g: Gen[T])(implicit
       evb: Buildable[T, C],
-      evt: C => Traversable[T]
+      @unused evt: C => IterableCompat[T]
   ): Gen[C] = {
     require(n >= 0, s"invalid size given: $n")
     new Gen[C] {
@@ -997,7 +994,7 @@ object Gen extends GenArities with GenVersionSpecific {
    */
   def buildableOf[C, T](g: Gen[T])(implicit
       evb: Buildable[T, C],
-      evt: C => Traversable[T]
+      evt: C => IterableCompat[T]
   ): Gen[C] =
     sized(s => choose(0, Integer.max(s, 0)))
       .flatMap(n => buildableOfN(n, g)(using evb, evt))
@@ -1008,7 +1005,7 @@ object Gen extends GenArities with GenVersionSpecific {
    */
   def nonEmptyBuildableOf[C, T](g: Gen[T])(implicit
       evb: Buildable[T, C],
-      evt: C => Traversable[T]
+      evt: C => IterableCompat[T]
   ): Gen[C] =
     sized(s => choose(1, Integer.max(s, 1)))
       .flatMap(n => buildableOfN(n, g)(using evb, evt))
@@ -1016,19 +1013,19 @@ object Gen extends GenArities with GenVersionSpecific {
   /** A convenience method for calling `buildableOfN[C[T],T](n,g)`. */
   def containerOfN[C[_], T](n: Int, g: Gen[T])(implicit
       evb: Buildable[T, C[T]],
-      evt: C[T] => Traversable[T]
+      evt: C[T] => IterableCompat[T]
   ): Gen[C[T]] = buildableOfN[C[T], T](n, g)(using evb, evt)
 
   /** A convenience method for calling `buildableOf[C[T],T](g)`. */
   def containerOf[C[_], T](g: Gen[T])(implicit
       evb: Buildable[T, C[T]],
-      evt: C[T] => Traversable[T]
+      evt: C[T] => IterableCompat[T]
   ): Gen[C[T]] = buildableOf[C[T], T](g)(using evb, evt)
 
   /** A convenience method for calling `nonEmptyBuildableOf[C[T],T](g)`. */
   def nonEmptyContainerOf[C[_], T](g: Gen[T])(implicit
       evb: Buildable[T, C[T]],
-      evt: C[T] => Traversable[T]
+      evt: C[T] => IterableCompat[T]
   ): Gen[C[T]] = nonEmptyBuildableOf[C[T], T](g)(using evb, evt)
 
   /** Generates a list of random length. The maximum length depends on the size parameter. This method is equal to

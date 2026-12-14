@@ -7,7 +7,7 @@
  * There is NO WARRANTY. See the file LICENSE for the full text.
  */
 
-package org.scalacheck.example
+package org.scalacheck.examples
 
 import org.scalacheck.*
 
