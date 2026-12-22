@@ -14,6 +14,7 @@ import sbt.testing.{
   EventHandler,
   Framework,
   Selector,
+  SubclassFingerprint,
   SuiteSelector,
   Task,
   TaskDef,
@@ -74,6 +75,29 @@ object SbtSpecification extends Properties("Sbt") {
     fullyQualifiedName = "org.scalacheck.SbtNestingFixture",
     explicitlySpecified = true
   ) == List("SbtNestingFixture.SbtFixture.success") // should be List.empty
+
+  object ForkTestMain {
+    final class SubclassFingerscan extends SubclassFingerprint {
+      def isModule(): Boolean = true
+      def superclassName(): String = "org.scalacheck.Properties"
+      def requireNoArgConstructor(): Boolean = true
+    }
+  }
+
+  property("forkedSbt2") = {
+    var ran: List[String] = List.empty
+    val eventHandler: EventHandler =
+      (event: Event) => ran = ran :+ event.selector().asInstanceOf[TestSelector].testName()
+    val runner = (new ScalaCheckFramework).runner(Array.empty, Array.empty, Platform.getClassLoader)
+    val tasks = runner.tasks(Array(new TaskDef(
+      "org.scalacheck.SbtFixture",
+      new ForkTestMain.SubclassFingerscan,
+      false,
+      Array(new SuiteSelector)
+    )))
+    val nestedTasks = tasks.flatMap(_.execute(eventHandler, Array.empty))
+    nestedTasks.isEmpty && ran == List("SbtFixture.success")
+  }
 
   // run using SBT Test Interface
   def run(
