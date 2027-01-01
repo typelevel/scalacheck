@@ -41,7 +41,7 @@ private abstract class ScalaCheckRunner extends Runner {
     serializer(task.taskDef())
 
   def tasks(taskDefs: Array[TaskDef]): Array[Task] = {
-    val isForked = taskDefs.exists(_.fingerprint().getClass.getName.contains("ForkMain"))
+    val isForked = taskDefs.exists(_.fingerprint().getClass.getName.matches(".*Fork(Test)?Main.*"))
     taskDefs.map(t => if (isForked) checkPropTask(t, single = false) else rootTask(t))
   }
 
